@@ -3,8 +3,9 @@ name: App de Windows
 # Pruebas en Linux y el instalador .exe en un equipo Windows de GitHub (jpackage solo genera el
 # instalador del sistema donde corre). Al subir una etiqueta vX.Y.Z se publica en GitHub Releases.
 on:
+  # main y las ramas de integración generan el .exe como artefacto en cada cambio; solo una etiqueta lo publica.
   push:
-    branches: [main]
+    branches: [main, "integracion/**"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
