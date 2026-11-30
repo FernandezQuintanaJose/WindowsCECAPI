@@ -1,6 +1,8 @@
 package mx.cecapi.escritorio
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +26,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,13 +54,22 @@ object Colores {
     val Aviso = Color(0xFFF59E0B)
 }
 
+/**
+ * Atkinson Hyperlegible, la tipografía del Braille Institute pensada para baja visión (licencia OFL, en resources/fuentes).
+ * Es la misma que usa la página de ALIA. Si el archivo faltara, Compose usa la fuente del sistema.
+ */
+private val familiaAtkinson = FontFamily(
+    Font(resource = "fuentes/AtkinsonHyperlegible-Regular.ttf", weight = FontWeight.Normal),
+    Font(resource = "fuentes/AtkinsonHyperlegible-Bold.ttf", weight = FontWeight.Bold),
+)
+
 private val tipografia = Typography(
-    headlineLarge = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold),
-    headlineSmall = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
-    bodyLarge = TextStyle(fontSize = 20.sp, lineHeight = 30.sp),
-    bodyMedium = TextStyle(fontSize = 18.sp, lineHeight = 26.sp),
-    labelLarge = TextStyle(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+    headlineLarge = TextStyle(fontFamily = familiaAtkinson, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold),
+    headlineSmall = TextStyle(fontFamily = familiaAtkinson, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontFamily = familiaAtkinson, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
+    bodyLarge = TextStyle(fontFamily = familiaAtkinson, fontSize = 20.sp, lineHeight = 30.sp),
+    bodyMedium = TextStyle(fontFamily = familiaAtkinson, fontSize = 18.sp, lineHeight = 26.sp),
+    labelLarge = TextStyle(fontFamily = familiaAtkinson, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
 )
 
 /** Tema de la app. [escalaTexto] agranda todo el texto (1 = normal, 2 = el doble). */
@@ -78,7 +93,14 @@ fun TemaCecapi(escalaTexto: Float, contenido: @Composable () -> Unit) {
             typography = tipografia,
         ) {
             // El fondo y el color del texto se fijan aquí, para que ninguna pantalla quede en blanco y negro.
-            Surface(Modifier.fillMaxSize(), color = Colores.Fondo, contentColor = Colores.Texto) { contenido() }
+            Surface(Modifier.fillMaxSize(), color = Colores.Fondo, contentColor = Colores.Texto) {
+                // Resplandor azul muy suave en dos esquinas, como el fondo de la página de ALIA. No cambia el contraste del texto.
+                Box(
+                    Modifier.fillMaxSize()
+                        .background(Brush.radialGradient(listOf(Colores.Acento.copy(alpha = 0.10f), Color.Transparent), center = Offset(0f, 0f), radius = 900f))
+                        .background(Brush.radialGradient(listOf(Colores.Acento.copy(alpha = 0.07f), Color.Transparent), center = Offset(2400f, 1400f), radius = 1100f)),
+                ) { contenido() }
+            }
         }
     }
 }
@@ -99,7 +121,7 @@ fun BotonGrande(
 ) {
     val fuente = remember { MutableInteractionSource() }
     val enfocado by fuente.collectIsFocusedAsState()
-    val forma = RoundedCornerShape(16.dp)
+    val forma = RoundedCornerShape(28.dp)
     val fondo = when {
         principal -> color
         enfocado -> color.copy(alpha = 0.22f)
@@ -113,7 +135,7 @@ fun BotonGrande(
         border = when {
             enfocado -> BorderStroke(4.dp, if (principal) Colores.Texto else color)
             principal -> null
-            else -> BorderStroke(1.dp, Colores.Borde)
+            else -> BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
         },
         colors = ButtonDefaults.buttonColors(
             containerColor = fondo,

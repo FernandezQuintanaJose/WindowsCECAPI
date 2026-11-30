@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -269,7 +273,16 @@ fun PantallaAsistente(
     PantallaDividida(
         contenido = {
             Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("ALIA, asistente de voz", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                // Logotipo y título como en la página de ALIA. La imagen es decorativa: el título ya dice "ALIA".
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource("alia.png"),
+                        contentDescription = null,
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Text("ALIA, asistente de voz", style = MaterialTheme.typography.headlineLarge, color = Colores.Acento, modifier = Modifier.semantics { heading() })
+                }
                 Text("Lectura automática: ${if (lecturaAutomatica) "encendida" else "apagada"} (F6). F1: ayuda de teclado.", style = MaterialTheme.typography.bodyMedium)
                 if (modoPrueba) Text("MODO DE PRUEBA LOCAL · Respuestas simuladas, sin IA", color = Colores.Aviso, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 controlador.estado?.let {
