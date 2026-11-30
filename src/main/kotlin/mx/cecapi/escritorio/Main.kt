@@ -15,6 +15,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -51,6 +52,7 @@ fun main() = application {
             exitApplication()
         },
         title = "ALIA · Asistente",
+        icon = painterResource("alia.png"),
         state = rememberWindowState(size = DpSize(1180.dp, 820.dp)),
         onPreviewKeyEvent = { evento ->
             // Atajos de toda la ventana: Esc calla la voz; Ctrl + R repite la última respuesta.

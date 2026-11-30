@@ -98,6 +98,8 @@ compose.desktop {
             // java.net.http: cliente del servidor. jdk.accessibility: puente para lectores de pantalla.
             modules("java.net.http", "jdk.accessibility", "jdk.httpserver")
             windows {
+                // El logo de ALIA (el mismo de la web); sin esto salía el icono genérico de Java.
+                iconFile.set(project.file("iconos/alia.ico"))
                 menuGroup = "ALIA"
                 shortcut = true
                 dirChooser = true
