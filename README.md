@@ -16,14 +16,28 @@ La ficha del proyecto está en `docs/FICHA.md` y las reglas comunes en `docs/FIC
 
 ## Configurar el servidor
 
-Igual que la app Android. En `local.properties`, que no se sube al repositorio:
+ALIA utiliza por defecto https://cecapi-asistente.onrender.com.
 
-```
-cecapi.servidor=https://<nombre>.onrender.com
-cecapi.claveApp=<la CECAPI_CLAVE_APP de Render>
+La clave de acceso no se incluye en el instalador ni en GitHub.
+Cada equipo autorizado debe configurar su propia copia de la clave.
+
+En PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\ALIA"
+notepad "$env:LOCALAPPDATA\ALIA\configuracion.properties"
 ```
 
-Sin estos datos la app abre igual y avisa que no tiene servidor. La clave queda dentro del `.exe`: frena el uso casual, no a alguien decidido (ver `backend/PUBLICAR.md` en EstadiasAppMobil).
+Dentro del archivo escribir:
+
+```properties
+cecapi.claveApp=TU_CLAVE_AUTORIZADA
+```
+
+Solicitar la clave al administrador del servidor por privado.
+No compartir el archivo ni subirlo al repositorio.
+La clave se almacena localmente sin cifrar.
+
 
 ## Compilar y probar
 
@@ -40,7 +54,7 @@ El instalador queda en `build/compose/binaries/main/exe/ALIA-1.0.0.exe`. Se inst
 
 ## Publicar una versión
 
-1. Una sola vez: en GitHub, **Settings > Secrets and variables > Actions**, crear los secretos `CECAPI_SERVIDOR` y `CECAPI_CLAVE_APP`.
+1. Configurar CECAPI_SERVIDOR si se requiere una direccion distinta a la predeterminada. La clave se configura en cada equipo.
 2. Subir la versión en `build.gradle.kts` (`version = "1.0.1"`; Windows exige que el primer número sea mayor que 0).
 3. Crear y subir la etiqueta: `git tag v1.0.1 && git push origin v1.0.1`.
 4. El flujo `.github/workflows/windows.yml` corre las pruebas, genera el `.exe` en un equipo Windows y lo publica en Releases con su suma SHA-256.

@@ -39,7 +39,7 @@ fun main() = application {
     DisposableEffect(Unit) { onDispose { microfono.detener(); prueba?.close() } }
     val controlador = remember {
         ControladorAsistente(
-            cliente = ClienteAsistente(prueba?.url ?: ConfiguracionGenerada.SERVIDOR, if (prueba != null) "" else ConfiguracionGenerada.CLAVE_APP),
+            cliente = ClienteAsistente(prueba?.url ?: ConfiguracionGenerada.SERVIDOR, if (prueba != null) "" else claveAppLocal()),
             voz = voz,
             alcance = alcance,
             vozActiva = { preferencias.vozActiva },
@@ -162,4 +162,16 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
                 }, alAbrirAjustes = ::alternarAjustes)
         }
     }
+}
+
+
+private fun claveAppLocal(): String {
+    return runCatching {
+        val carpeta = System.getenv("LOCALAPPDATA")
+            ?: return ""
+        val archivo = java.io.File(carpeta, "ALIA/configuracion.properties")
+        val propiedades = java.util.Properties()
+        archivo.inputStream().use { propiedades.load(it) }
+        propiedades.getProperty("cecapi.claveApp", "").trim()
+    }.getOrDefault("")
 }
