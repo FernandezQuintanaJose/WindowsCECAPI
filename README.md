@@ -6,7 +6,7 @@ La ficha del proyecto está en `docs/FICHA.md` y las reglas comunes en `docs/FIC
 
 ## Qué hace (versión 1.0.0)
 
-- **Políticas por partes**, con voz y declaración de 18 años o más, antes de usar el asistente. El mismo texto que la página web.
+- **Políticas por partes**, con voz y declaración de 18 años o más, antes de usar el asistente. Parten del texto de la página web, ajustado porque Windows no tiene cuentas.
 - **Asistente:** escribes una pregunta, se manda al servidor (`POST /preguntar`, el mismo de la app Android) y la respuesta se muestra y se lee en voz alta. Sigue la misma conversación (`conversacionId`) y manda las últimas 6 líneas como contexto.
 - **Servidor dormido:** al abrir la app se despierta el servidor (`GET /`). Si una respuesta tarda más de 4 segundos, avisa por voz que está despertando. Espera hasta 75 segundos, como en Android.
 - **Pantalla dividida** como en el teléfono: el contenido en el 58 % y el panel de acciones en el 42 % (a la derecha en ventanas anchas, abajo en angostas).

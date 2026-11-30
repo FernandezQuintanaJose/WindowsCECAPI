@@ -32,5 +32,5 @@ Criterio mínimo de aceptación de Windows (lista de verificación, punto 21): *
 
 ## Diferencias que hay que cuidar
 
-- **Políticas:** el texto dice que el asistente se usa con una cuenta, pero Windows todavía no tiene cuentas (igual que la web mientras el servidor no tenga cuentas). Hay que ajustar el texto o agregar las cuentas antes de publicar.
+- **Políticas:** desde el 30 nov 2026 el texto de Windows aclara que aquí no se necesita cuenta y describe qué guarda el servidor. Sigue como borrador, con datos de CECAPI y revisión legal pendientes.
 - **Clave de la app:** va dentro del `.exe`, como en el APK. Frena el uso casual, no a alguien decidido (`backend/PUBLICAR.md`).

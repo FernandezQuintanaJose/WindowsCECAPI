@@ -82,6 +82,7 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
     fun mostrar(foco: Boolean) {
         cambio++
         conFoco = foco
+        requisito = null // el aviso de lo que falta ya no vale al cambiar de parte
         if (escuchar) voz.decir("Parte ${lector.indice + 1} de $total. " + Politicas.partes[lector.indice].textoParaVoz)
     }
 
@@ -143,7 +144,7 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
             Text("Tu decisión", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             Row(
                 Modifier
-                    .toggleable(value = mayor, role = Role.Checkbox, onValueChange = { mayor = it; lector.mayorDeEdad = it })
+                    .toggleable(value = mayor, role = Role.Checkbox, onValueChange = { mayor = it; lector.mayorDeEdad = it; requisito = null })
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -301,7 +302,9 @@ fun PantallaAsistente(
                 ) {
                     if (controlador.mensajes.isEmpty()) {
                         Text(
-                            "Todavía no hay mensajes. Escribe tu pregunta abajo y pulsa Enter. La respuesta se lee en voz alta.",
+                            "Todavía no hay mensajes. Escribe tu pregunta abajo y pulsa Enter. " +
+                                if (lecturaAutomatica) "La respuesta se lee en voz alta."
+                                else "La lectura automática está apagada: usa Ctrl + R para escuchar la respuesta.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = Colores.TextoTenue,
                         )

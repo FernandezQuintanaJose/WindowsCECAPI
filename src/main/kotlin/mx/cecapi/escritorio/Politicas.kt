@@ -6,12 +6,14 @@ data class ParteDePolitica(val titulo: String, val parrafos: List<String>) {
 }
 
 /**
- * Políticas de uso y privacidad. BORRADOR del 27 nov 2026, a revisar por un asesor legal. El texto es
- * el mismo de PaginaAsistenteCECAPI/politicas.html: si cambia allá, cambiarlo aquí y subir [VERSION]
+ * Políticas de uso y privacidad. BORRADOR del 30 nov 2026, a revisar por un asesor legal. Parten de
+ * PaginaAsistenteCECAPI/politicas.html, pero esta app no tiene cuentas: "Tu cuenta", los datos y el
+ * tiempo que se guardan describen aparte a Windows. Los 90 días y no guardar textos salen de
+ * render.yaml (RETENCION_DIAS y GUARDAR_TEXTOS). Si cambian, ajustar aquí y subir [VERSION]
  * (quien ya aceptó tendrá que aceptar de nuevo). Lo que va entre corchetes está pendiente de CECAPI.
  */
 object Politicas {
-    const val VERSION = "2026-11-27-borrador"
+    const val VERSION = "2026-11-30-borrador"
 
     val partes: List<ParteDePolitica> = listOf(
         ParteDePolitica(
@@ -29,7 +31,8 @@ object Politicas {
         ParteDePolitica(
             "Tu cuenta",
             listOf(
-                "Para usar el asistente creas una cuenta con un nombre de usuario, un correo electrónico y una contraseña. Después puedes entrar con tu correo o con tu nombre de usuario. No se usa el acceso con Google.",
+                "En esta app para Windows no necesitas cuenta. Aquí declaras que tienes 18 años o más al aceptar estas políticas.",
+                "En la página web, para usar el asistente creas una cuenta con un nombre de usuario, un correo electrónico y una contraseña. Después puedes entrar con tu correo o con tu nombre de usuario. No se usa el acceso con Google.",
                 "Al crear la cuenta confirmas que tienes 18 años o más.",
                 "Te enviamos un código al correo para confirmar tu registro y para recuperar tu contraseña. El código sirve solo para eso.",
                 "Tu contraseña se guarda cifrada, no tal como la escribes.",
@@ -38,10 +41,11 @@ object Politicas {
         ParteDePolitica(
             "Qué datos usamos",
             listOf(
-                "Tu nombre de usuario, tu correo y tu contraseña cifrada.",
+                "Si usas una cuenta en la página web: tu nombre de usuario, tu correo y tu contraseña cifrada.",
                 "Las preguntas que escribes o dices y las respuestas que recibes.",
-                "La fecha en que aceptas estas políticas y la versión que aceptaste.",
-                "Cuántas preguntas haces al día, para repartir el uso entre todas las personas.",
+                "La fecha en que aceptas estas políticas y la versión que aceptaste. En esta app para Windows esa constancia se guarda solo en tu computadora.",
+                "Con cuenta, cuántas preguntas haces al día, para repartir el uso entre todas las personas.",
+                "Desde esta app para Windows, la dirección IP de tu conexión, para limitar cuántas preguntas se hacen por minuto.",
                 "En la app para Android, si activas el servicio de accesibilidad de ALIA, la app puede leer el contenido de la pantalla y tomar una captura temporal para leer su texto o describirla en voz alta. Esa captura se analiza en el teléfono, no se guarda y no se envía al servidor.",
             ),
         ),
@@ -55,7 +59,7 @@ object Politicas {
         ParteDePolitica(
             "Para qué los usamos",
             listOf(
-                "Para tu cuenta, para responder tus preguntas, para que cada persona tenga un límite diario justo de uso y para guardar constancia de que aceptaste estas políticas.",
+                "Para tu cuenta, si la tienes; para responder tus preguntas, para limitar el uso de forma justa y para guardar constancia de que aceptaste estas políticas.",
                 "No usamos tus datos para publicidad y no los vendemos.",
             ),
         ),
@@ -71,9 +75,10 @@ object Politicas {
         ParteDePolitica(
             "Cuánto tiempo guardamos los datos",
             listOf(
-                "Guardamos tus datos y tus chats mientras tu cuenta exista. No los borramos por inactividad.",
-                "Se eliminan cuando borras tu cuenta o cuando nos lo pides.",
-                "Desde el asistente puedes borrar tus chats guardados y eliminar tu cuenta con todos tus datos.",
+                "Esta app para Windows no guarda tus preguntas ni las respuestas en tu computadora.",
+                "Lo que preguntas desde esta app no se liga a una cuenta. El servidor está configurado para no guardar el texto de las preguntas ni de las respuestas. Sí guarda datos de uso, como la fecha y el servicio de inteligencia artificial que contestó, y los borra después de 90 días.",
+                "Esta app no tiene una opción para borrar esos datos de uso. El botón Nueva conversación limpia la conversación de la pantalla.",
+                "Las cuentas de la página web, y cómo borrar sus chats, se explican en las políticas de la página.",
             ),
         ),
         ParteDePolitica(
