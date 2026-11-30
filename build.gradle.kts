@@ -45,8 +45,8 @@ fun comoTextoKotlin(valor: String): String =
     "\"" + valor.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
 
 val generarConfiguracion by tasks.registering {
-    val servidor = valorDeConfiguracion("cecapi.servidor", "CECAPI_SERVIDOR")
-    val clave = valorDeConfiguracion("cecapi.claveApp", "CECAPI_CLAVE_APP")
+    val servidor = valorDeConfiguracion("cecapi.servidor", "CECAPI_SERVIDOR").ifBlank { "https://cecapi-asistente.onrender.com" }
+    val clave = ""
     val versionApp = project.version.toString()
     val salida = layout.buildDirectory.dir("generated/configuracion")
     inputs.property("servidor", servidor)
