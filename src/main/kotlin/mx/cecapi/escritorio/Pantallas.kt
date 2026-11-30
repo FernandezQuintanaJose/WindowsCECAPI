@@ -59,8 +59,8 @@ private val forma = RoundedCornerShape(16.dp)
 // ------------------------------------------------------------------------------------ Políticas
 
 /**
- * Políticas por partes, como en la web y en el teléfono: Escuchar, Anterior, Repetir y Siguiente.
- * Para aceptar hay que llegar a la última parte y declarar 18 años o más. "Rechazar" y "Después"
+ * Aceptación sencilla: una casilla y "Aceptar". Leer las políticas es opcional: "Leer las políticas"
+ * las muestra por partes, con Escuchar, Anterior, Repetir y Siguiente. "Rechazar" y "Después"
  * dejan el asistente en pausa.
  */
 @Composable
@@ -74,6 +74,9 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
     var pausa by remember { mutableStateOf<String?>(null) }
     val focoTitulo = remember { FocusRequester() }
     val desplazamiento = rememberScrollState()
+    val focoDecision = remember { FocusRequester() }
+    var leer by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { runCatching { focoDecision.requestFocus() } }
 
     // `cambio` sube cada vez que se avanza o se repite: así la pantalla se vuelve a dibujar.
     val parte = remember(cambio) { Politicas.partes[lector.indice] }
@@ -106,44 +109,12 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
             }
 
             Text(
-                "Léelas por partes con los botones. Para usar el asistente hay que llegar al final, declarar que eres mayor de edad y aceptarlas. Pasar las partes sin leerlas no cuenta como aceptar.",
+                "Para usar el asistente, marca la casilla y pulsa Aceptar. Leer las políticas es opcional.",
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Text("Parte ${lector.indice + 1} de $total", style = MaterialTheme.typography.titleLarge, color = Colores.TextoTenue)
-
-            Column(
-                Modifier.fillMaxWidth().background(Colores.Superficie, forma).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    parte.titulo,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.focusRequester(focoTitulo).focusable().semantics { heading() },
-                )
-                parte.parrafos.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BotonGrande(
-                    if (escuchar) "Dejar de escuchar" else "Escuchar en voz alta",
-                    onClick = {
-                        escuchar = !escuchar
-                        if (escuchar) voz.decir("Parte ${lector.indice + 1} de $total. " + parte.textoParaVoz) else voz.callar()
-                    },
-                    habilitado = voz.disponible,
-                )
-                BotonGrande("Anterior", onClick = { if (lector.anterior()) mostrar(true) }, habilitado = lector.indice > 0)
-                BotonGrande("Repetir", onClick = { mostrar(true) })
-                BotonGrande(
-                    if (lector.esUltima) "Ir a la decisión" else "Siguiente",
-                    onClick = { if (lector.siguiente()) mostrar(true) else voz.callar() },
-                    principal = !lector.esUltima,
-                )
-            }
-
-            Text("Tu decisión", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             Row(
                 Modifier
+                    .focusRequester(focoDecision)
                     .toggleable(value = mayor, role = Role.Checkbox, onValueChange = { mayor = it; lector.mayorDeEdad = it; requisito = null })
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -153,7 +124,7 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
                     onCheckedChange = null,
                     colors = CheckboxDefaults.colors(checkedColor = Colores.Acento, uncheckedColor = Colores.TextoTenue),
                 )
-                Text("Declaro que tengo 18 años o más.", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+                Text("Tengo 18 años o más y acepto los términos de uso y el aviso de privacidad.", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
             }
             requisito?.let {
                 Text(it, style = MaterialTheme.typography.bodyLarge, color = Colores.Aviso, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -182,6 +153,45 @@ fun PantallaPoliticas(voz: Voz, alAceptar: (Aceptacion) -> Unit) {
                     voz.callar()
                     pausa = "Dejaste las políticas para después. El asistente se activa cuando las aceptes."
                 })
+            }
+
+            BotonGrande(if (leer) "Ocultar las políticas" else "Leer las políticas", onClick = {
+                leer = !leer
+                if (leer) mostrar(true) else { escuchar = false; voz.callar() }
+            })
+            if (!leer) return@Column
+
+            Text("Parte ${lector.indice + 1} de $total", style = MaterialTheme.typography.titleLarge, color = Colores.TextoTenue)
+
+            Column(
+                Modifier.fillMaxWidth().background(Colores.Superficie, forma).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    parte.titulo,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.focusRequester(focoTitulo).focusable().semantics { heading() },
+                )
+                parte.parrafos.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BotonGrande(
+                    if (escuchar) "Dejar de escuchar" else "Escuchar en voz alta",
+                    onClick = {
+                        escuchar = !escuchar
+                        if (escuchar) voz.decir("Parte ${lector.indice + 1} de $total. " + parte.textoParaVoz) else voz.callar()
+                    },
+                    habilitado = voz.disponible,
+                )
+                BotonGrande("Anterior", onClick = { if (lector.anterior()) mostrar(true) }, habilitado = lector.indice > 0)
+                BotonGrande("Repetir", onClick = { mostrar(true) })
+                BotonGrande(
+                    "Siguiente",
+                    onClick = { if (lector.siguiente()) mostrar(true) },
+                    principal = !lector.esUltima,
+                    habilitado = !lector.esUltima,
+                )
             }
         }
     }

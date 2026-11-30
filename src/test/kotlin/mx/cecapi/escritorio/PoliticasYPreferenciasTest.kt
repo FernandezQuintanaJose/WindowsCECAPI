@@ -11,30 +11,23 @@ import kotlin.test.assertTrue
 
 class LectorDePoliticasTest {
     @Test
-    fun `no deja aceptar sin llegar al final ni sin declarar 18 anos`() {
+    fun `se puede saltar la lectura pero no la declaracion de 18 anos`() {
         val lector = LectorDePoliticas(total = 3)
-        assertNotNull(lector.faltaParaAceptar()).also { assertTrue("última parte" in it) }
+        assertTrue("18 años" in assertNotNull(lector.faltaParaAceptar()))
         lector.mayorDeEdad = true
-        assertTrue("última parte" in lector.faltaParaAceptar()!!, "marcar 18+ no salta la lectura")
-
-        assertTrue(lector.siguiente())
-        assertTrue(lector.siguiente())
-        assertTrue(lector.esUltima)
-        assertFalse(lector.siguiente(), "no pasa de la última")
-        assertNull(lector.faltaParaAceptar())
-
+        assertNull(lector.faltaParaAceptar(), "no exige llegar a la última parte")
         lector.mayorDeEdad = false
-        assertTrue("18 años" in lector.faltaParaAceptar()!!)
+        assertNotNull(lector.faltaParaAceptar())
     }
 
     @Test
-    fun `regresar no borra lo ya leido`() {
+    fun `se avanza y se regresa sin salirse de las partes`() {
         val lector = LectorDePoliticas(total = 2)
-        lector.siguiente()
-        assertTrue(lector.anterior())
         assertFalse(lector.anterior())
-        lector.mayorDeEdad = true
-        assertNull(lector.faltaParaAceptar(), "ya había llegado al final")
+        assertTrue(lector.siguiente())
+        assertTrue(lector.esUltima)
+        assertFalse(lector.siguiente(), "no pasa de la última")
+        assertTrue(lector.anterior())
     }
 
     @Test
