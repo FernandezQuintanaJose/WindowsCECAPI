@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
@@ -69,6 +70,8 @@ class ControladorAsistente(
             }
             val resultado = cliente.preguntar(pregunta, contexto)
             aviso.cancelAndJoin()
+            // Si la sesión se cerró mientras llegaba, nueva conversación ya canceló este trabajo.
+            ensureActive()
             if (cliente.configurado) estado = null
             when (resultado) {
                 is Resultado.Respuesta -> {

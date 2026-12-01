@@ -29,6 +29,7 @@ object Mensajes {
     const val NO_AUTORIZADA = "El servidor del asistente no reconoce a esta versión de la app. Avisa a quien te la instaló."
     const val DESPERTANDO = "El servidor estaba dormido y está despertando. Puede tardar hasta un minuto. Sigo aquí."
     const val SIN_SERVIDOR = "Esta versión de la app no tiene configurado el servidor del asistente."
+    const val SESION = "Tu sesión venció. Vuelve a iniciar sesión."
     const val PREGUNTA_INVALIDA = "La pregunta no es válida. Revisa que no esté vacía y que tenga menos de 2,000 caracteres."
 }
 
@@ -55,8 +56,8 @@ private data class RespuestaServidor(
 
 /**
  * Cliente del servidor del asistente (FastAPI en Render). Mismo contrato que la app Android:
- * `POST /preguntar` con `{ pregunta, contexto, conversacionId }` y el encabezado `X-Clave-App`
- * si hay clave. `GET /` despierta al servidor sin tocar la base de datos.
+ * `POST /preguntar` con `{ pregunta, contexto, conversacionId }`. Con una sesión abierta va
+ * `Authorization: Bearer <token>`, como en la web; sin sesión, `X-Clave-App` si hay clave. `GET /` despierta al servidor sin tocar la base de datos.
  *
  * Los tiempos son los de Android: 15 s para conectar y 75 s para responder, porque Render
  * gratuito tarda cerca de un minuto en despertar. Si no hubo respuesta se intenta una vez más;
@@ -78,6 +79,12 @@ class ClienteAsistente(
         private set
 
     val configurado: Boolean get() = base.startsWith("http")
+
+    /** Token de la cuenta con sesión abierta. Si está, no se usa la clave de la app. */
+    @Volatile var token: String? = null
+
+    /** Se llama cuando el servidor ya no acepta el token. */
+    var alVencerSesion: () -> Unit = {}
 
     fun nuevaConversacion() {
         conversacionId = null
@@ -106,7 +113,11 @@ class ClienteAsistente(
                 .timeout(esperaRespuesta)
                 .header("Content-Type", "application/json; charset=utf-8")
                 .header("Accept", "application/json")
-                .apply { if (clave.isNotBlank()) header("X-Clave-App", clave) }
+                .apply {
+                    val sesion = token
+                    if (sesion != null) header("Authorization", "Bearer $sesion")
+                    else if (clave.isNotBlank()) header("X-Clave-App", clave)
+                }
                 .POST(HttpRequest.BodyPublishers.ofString(cuerpo))
                 .build()
         } catch (e: IllegalArgumentException) {
@@ -138,6 +149,14 @@ class ClienteAsistente(
             return Resultado.Respuesta(datos.respuesta, datos.hayMas, datos.proveedor)
         }
         val detalle = detalleDeError(cuerpo)
+        if (token != null) {
+            if (codigo == 401) {
+                alVencerSesion()
+                return Resultado.Falla(Mensajes.SESION)
+            }
+            // Con cuenta, el 429 puede ser el cupo del día: el servidor lo explica.
+            if (codigo == 429 && detalle != null) return Resultado.Falla(detalle)
+        }
         return Resultado.Falla(
             when (codigo) {
                 400 -> detalle ?: Mensajes.RECHAZADA
