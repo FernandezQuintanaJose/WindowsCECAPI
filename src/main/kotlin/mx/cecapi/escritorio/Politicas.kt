@@ -13,7 +13,7 @@ data class ParteDePolitica(val titulo: String, val parrafos: List<String>) {
  * (quien ya aceptó tendrá que aceptar de nuevo). Lo que va entre corchetes está pendiente de CECAPI.
  */
 object Politicas {
-    const val VERSION = "2026-11-30-cuentas"
+    const val VERSION = "2026-11-30-final"
 
     val partes: List<ParteDePolitica> = listOf(
         ParteDePolitica(
@@ -66,7 +66,7 @@ object Politicas {
             "Con quién se comparten",
             listOf(
                 "Para generar la respuesta, tu pregunta se envía a Groq, un servicio de inteligencia artificial que puede estar fuera de México.",
-                "El servidor del asistente funciona en Render y la base de datos en Neon. Estos servicios pueden estar fuera de México. [Ubicación por confirmar].",
+                "El servidor del asistente funciona en Render y la base de datos en Neon. Estos servicios están fuera de México.",
                 "Para enviarte los códigos de registro y de recuperación se usa Resend, un servicio de envío de correo. Recibe tu dirección de correo y el mensaje con el código. También puede estar fuera de México.",
                 "En la app para Android, si activas la búsqueda en Wikipedia, que viene apagada, el texto de una frase que la app no entiende o de una pregunta sencilla se envía a Wikipedia o Wikidata.",
             ),
