@@ -11,7 +11,7 @@ plugins {
 
 group = "mx.cecapi"
 // Windows exige versión numérica MAYOR.MENOR.PARCHE con MAYOR > 0 para el instalador.
-version = "1.1.1"
+version = "1.1.2"
 
 dependencies {
     implementation(compose.desktop.currentOs)

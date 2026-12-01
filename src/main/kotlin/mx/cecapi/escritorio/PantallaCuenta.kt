@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +76,8 @@ private fun Campo(
         visualTransformation = if (oculto) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Colores.Acento, unfocusedBorderColor = Colores.Borde),
-        modifier = modifier.fillMaxWidth().onPreviewKeyEvent { evento ->
+        // El lector de pantalla dice el nombre del campo (si no, solo dice "edición").
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = if (ayuda != null) "$etiqueta. $ayuda" else etiqueta }.onPreviewKeyEvent { evento ->
             when {
                 evento.type != KeyEventType.KeyDown -> false
                 evento.key == Key.Tab -> {

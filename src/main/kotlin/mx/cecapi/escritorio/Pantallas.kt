@@ -48,6 +48,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -362,7 +363,7 @@ fun PantallaAsistente(
                         focusedLabelColor = Colores.Acento,
                         cursorColor = Colores.Acento,
                     ),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focoPregunta).onPreviewKeyEvent { evento ->
+                    modifier = Modifier.fillMaxWidth().focusRequester(focoPregunta).semantics { contentDescription = "Tu pregunta" }.onPreviewKeyEvent { evento ->
                         // Enter envía; Mayúsculas + Enter hace salto de línea.
                         if (evento.type == KeyEventType.KeyDown && evento.key == Key.Enter && !evento.isShiftPressed) {
                             enviar()
