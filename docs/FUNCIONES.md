@@ -23,7 +23,7 @@ Criterio mínimo de aceptación de Windows (lista de verificación, punto 21): *
 | Actividades: sonidos (audio espacial) | `LearningScreen` | **Pendiente** | Funciona con audífonos; faltan los audios y la lógica de niveles |
 | Actividades: vibración | `VibrationScreen` | **Oculta** | Una computadora no vibra |
 | Actividades: juegos con cámara | `JuegoCamaraScreen`, `JuegoScreen` | **Oculta** | Usan la cámara del teléfono |
-| Iniciar sesión, crear cuenta, mi cuenta | `LoginScreen`, `RegisterScreen`, `EditAccountScreen` | **Pendiente** | En Android las cuentas viven en el teléfono (`ServicioDeCuentas` / `CuentasLocales`), no en el servidor. Hay que decidir si Windows tiene cuentas locales propias o si se esperan las cuentas del servidor |
+| Iniciar sesión, crear cuenta, mi cuenta | `LoginScreen`, `RegisterScreen`, `EditAccountScreen` | **Hecho (1.1.0)** | Usa las cuentas del servidor, como la web (en Android viven en el teléfono). Pendiente: editar los datos de la cuenta |
 | Chats (historial) | `ChatsScreen` | **Pendiente** | Depende de las cuentas y del historial del servidor |
 | Clasificación, Gestión, Soporte, Reportar | `RankingScreen`, `GestionScreen`, `SoporteScreen` | **Pendiente** | Dependen de las cuentas |
 | Emergencias (llamar a contactos) | `EmergenciasScreen` | **Oculta** | Una computadora no llama por teléfono |

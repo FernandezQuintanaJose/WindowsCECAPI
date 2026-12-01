@@ -37,9 +37,12 @@ fun main() = application {
     val atajos = remember { AtajosCecapi() }
     val prueba = remember { if (System.getenv("CECAPI_MODO_PRUEBA") == "1") ServidorPrueba() else null }
     DisposableEffect(Unit) { onDispose { microfono.detener(); prueba?.close() } }
+    // La app no lleva ninguna clave: cada persona entra con su cuenta, como en la web.
+    val cliente = remember { ClienteAsistente(prueba?.url ?: ConfiguracionGenerada.SERVIDOR, "") }
+    val sesion = remember { if (prueba != null) null else SesionAlia(ClienteCuentas(ConfiguracionGenerada.SERVIDOR), cliente) }
     val controlador = remember {
         ControladorAsistente(
-            cliente = ClienteAsistente(prueba?.url ?: ConfiguracionGenerada.SERVIDOR, if (prueba != null) "" else claveAppLocal()),
+            cliente = cliente,
             voz = voz,
             alcance = alcance,
             vozActiva = { preferencias.vozActiva },
@@ -64,12 +67,12 @@ fun main() = application {
             }
         },
     ) {
-        App(preferencias, voz, controlador, microfono, prueba != null, atajos)
+        App(preferencias, voz, controlador, microfono, prueba != null, atajos, sesion)
     }
 }
 
 @Composable
-fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente, microfono: MicrofonoWindows? = null, modoPrueba: Boolean = false, atajos: AtajosCecapi? = null) {
+fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente, microfono: MicrofonoWindows? = null, modoPrueba: Boolean = false, atajos: AtajosCecapi? = null, sesion: SesionAlia? = null) {
     var escala by remember { mutableStateOf(preferencias.escalaTexto) }
     var vozActiva by remember { mutableStateOf(preferencias.vozActiva) }
     var velocidad by remember { mutableIntStateOf(preferencias.velocidadVoz) }
@@ -79,6 +82,8 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
     val vocesDisponibles = remember(voz) { voz.vocesDisponibles() }
     var aceptado by remember { mutableStateOf(preferencias.aceptoVersion(Politicas.VERSION)) }
     var enAjustes by remember { mutableStateOf(false) }
+    // Sin cuenta abierta no hay asistente (el modo de prueba local no la pide).
+    val sinSesion = sesion != null && !sesion.abierta
 
     fun alternarAjustes() {
         microfono?.detener()
@@ -98,10 +103,11 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
                 tecla == Key.F1 -> {
                     microfono?.detener()
                     controlador.confirmar(if (!aceptado) "Políticas de uso. Usa Tab para recorrer los controles y Enter o espacio para activarlos." else
+                        if (sinSesion) "Cuenta. Usa Tab y Mayúsculas más Tab para cambiar de campo, Enter para enviar, y espacio para activar botones y casillas." else
                         "Espacio activa o detiene el micrófono cuando tiene el foco. F2 dictar pregunta. F3 comando de voz. F4 leer pregunta. F5 abrir o cerrar ajustes. F6 activar o desactivar lectura automática. F7 enviar pregunta. Control R repetir respuesta. Escape callar o cancelar. Tab recorrer controles. Lectura automática " + if (vozActiva) "encendida." else "apagada.")
                     true
                 }
-                !aceptado -> false
+                !aceptado || sinSesion -> false
                 tecla == Key.F5 -> { alternarAjustes(); true }
                 tecla == Key.F6 -> { cambiarLectura(!vozActiva); true }
                 enAjustes && tecla in listOf(Key.F2, Key.F3, Key.F4, Key.F7) -> { controlador.confirmar("Estás en ajustes. Pulsa F5 para volver al asistente."); true }
@@ -112,7 +118,12 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
     DisposableEffect(atajos) { onDispose { atajos?.pantalla = null } }
     LaunchedEffect(Unit) { controlador.despertar() }
     LaunchedEffect(aceptado) {
-        if (aceptado && preferencias.vozActiva) controlador.confirmar("ALIA. Pulsa espacio con el foco en el micrófono para dictar. F1 para escuchar los atajos.")
+        if (aceptado && sesion == null && preferencias.vozActiva) controlador.confirmar("ALIA. Pulsa espacio con el foco en el micrófono para dictar. F1 para escuchar los atajos.")
+    }
+
+    LaunchedEffect(sinSesion) {
+        if (sinSesion) enAjustes = false
+        else if (sesion != null) controlador.confirmar("Sesión iniciada. Pulsa F1 para escuchar los atajos.")
     }
 
     TemaCecapi(escala) {
@@ -121,6 +132,7 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
                 preferencias.aceptacion = aceptacion
                 aceptado = true
             }
+            sinSesion -> PantallaCuenta(sesion!!, voz, aceptacion = { preferencias.aceptacion })
             enAjustes -> PantallaAjustes(
                 escala = escala,
                 vozActiva = vozActiva,
@@ -138,6 +150,7 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
                 alCambiarNombreVoz = { preferencias.nombreVoz = it; nombreVoz = preferencias.nombreVoz },
                 alProbarVoz = { voz.decir("Esta es una prueba de la voz seleccionada, con los nuevos ajustes.") },
                 alVolver = ::alternarAjustes,
+                cuenta = { if (sesion != null) SeccionCuenta(sesion, voz, alSalir = { microfono?.detener(); voz.callar() }) },
             )
             else -> PantallaAsistente(controlador, microfono = microfono, modoPrueba = modoPrueba, atajos = atajos, lecturaAutomatica = vozActiva,
                 alComando = { comando ->
@@ -162,16 +175,4 @@ fun App(preferencias: Preferencias, voz: Voz, controlador: ControladorAsistente,
                 }, alAbrirAjustes = ::alternarAjustes)
         }
     }
-}
-
-
-private fun claveAppLocal(): String {
-    return runCatching {
-        val carpeta = System.getenv("LOCALAPPDATA")
-            ?: return ""
-        val archivo = java.io.File(carpeta, "ALIA/configuracion.properties")
-        val propiedades = java.util.Properties()
-        archivo.inputStream().use { propiedades.load(it) }
-        propiedades.getProperty("cecapi.claveApp", "").trim()
-    }.getOrDefault("")
 }

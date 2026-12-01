@@ -443,6 +443,7 @@ fun PantallaAjustes(
     alCambiarNombreVoz: (String) -> Unit,
     alProbarVoz: () -> Unit,
     alVolver: () -> Unit,
+    cuenta: @Composable () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 900.dp).padding(32.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -508,6 +509,8 @@ fun PantallaAjustes(
                     color = Colores.TextoTenue,
                 )
             }
+
+            cuenta()
 
             Text("Versión ${ConfiguracionGenerada.VERSION}", style = MaterialTheme.typography.bodyMedium, color = Colores.TextoTenue)
             BotonGrande("Volver al asistente", onClick = alVolver, principal = true)

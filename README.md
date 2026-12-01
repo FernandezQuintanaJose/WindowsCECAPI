@@ -14,30 +14,15 @@ La ficha del proyecto está en `docs/FICHA.md` y las reglas comunes en `docs/FIC
 - **Ajustes:** tamaño del texto (100 a 200 %), voz encendida o apagada y velocidad.
 - Las preferencias y la constancia de aceptación se guardan en `%APPDATA%\CECAPI\preferencias.properties`. No se guardan preguntas ni respuestas en la computadora.
 
-## Configurar el servidor
+## Servidor y cuentas
 
-ALIA utiliza por defecto https://cecapi-asistente.onrender.com.
+ALIA usa por defecto https://cecapi-asistente.onrender.com (se puede cambiar con `cecapi.servidor` en `local.properties`).
 
-La clave de acceso no se incluye en el instalador ni en GitHub.
-Cada equipo autorizado debe configurar su propia copia de la clave.
+Cada persona entra con **su cuenta**, la misma de la página web: usuario o correo y contraseña, con un código por correo para confirmar el registro o recuperar la contraseña. **La app no lleva ninguna clave** y no hay que configurar archivos en cada equipo.
 
-En PowerShell:
+La sesión vive solo en memoria: al cerrar la app hay que volver a entrar. En **Ajustes** (F5) se puede cerrar sesión, borrar los chats guardados y eliminar la cuenta. El servidor limita las consultas diarias por cuenta (`CUPO_DIARIO_POR_CUENTA`).
 
-```powershell
-New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\ALIA"
-notepad "$env:LOCALAPPDATA\ALIA\configuracion.properties"
-```
-
-Dentro del archivo escribir:
-
-```properties
-cecapi.claveApp=TU_CLAVE_AUTORIZADA
-```
-
-Solicitar la clave al administrador del servidor por privado.
-No compartir el archivo ni subirlo al repositorio.
-La clave se almacena localmente sin cifrar.
-
+Para probar las cuentas contra el servidor corriendo en la computadora (correo en consola), definir `ALIA_SERVIDOR_LOCAL` y `ALIA_REGISTRO_SERVIDOR` (ruta de su registro) y correr `./gradlew test`.
 
 ## Compilar y probar
 
@@ -54,7 +39,7 @@ El instalador queda en `build/compose/binaries/main/exe/ALIA-1.0.0.exe`. Se inst
 
 ## Publicar una versión
 
-1. Configurar CECAPI_SERVIDOR si se requiere una direccion distinta a la predeterminada. La clave se configura en cada equipo.
+1. Configurar el secreto `CECAPI_SERVIDOR` solo si se usa una dirección distinta a la predeterminada. No se necesita ninguna clave.
 2. Subir la versión en `build.gradle.kts` (`version = "1.0.1"`; Windows exige que el primer número sea mayor que 0).
 3. Crear y subir la etiqueta: `git tag v1.0.1 && git push origin v1.0.1`.
 4. El flujo `.github/workflows/windows.yml` corre las pruebas, genera el `.exe` en un equipo Windows y lo publica en Releases con su suma SHA-256.
