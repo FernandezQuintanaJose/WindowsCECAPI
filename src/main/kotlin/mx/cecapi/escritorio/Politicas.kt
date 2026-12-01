@@ -26,7 +26,7 @@ object Politicas {
         ),
         ParteDePolitica(
             "Quién es responsable de tus datos",
-            listOf("Responsable de ALIA: [nombre, domicilio y correo de contacto, por confirmar]."),
+            listOf("Responsable de ALIA: José Fernández Quintana. Domicilio para efectos de este aviso: Calle Jacarandá 1603, colonia Valle Florido, código postal 34226, Durango, Durango. Correo para solicitudes sobre tus datos: dragonsteam.3141@gmail.com."),
         ),
         ParteDePolitica(
             "Tu cuenta",
@@ -84,7 +84,7 @@ object Politicas {
             "Tus derechos",
             listOf(
                 "Puedes pedir acceso a tus datos, corregirlos, cancelarlos u oponerte a su uso. También puedes retirar tu consentimiento.",
-                "Para hacerlo, escribe a [correo de contacto del responsable de ALIA, por confirmar].",
+                "Para hacerlo, escribe a dragonsteam.3141@gmail.com.",
             ),
         ),
         ParteDePolitica(
