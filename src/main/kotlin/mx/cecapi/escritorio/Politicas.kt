@@ -6,15 +6,19 @@ data class ParteDePolitica(val titulo: String, val parrafos: List<String>) {
 }
 
 /**
- * Políticas de uso y privacidad. BORRADOR del 30 nov 2026, a revisar por un asesor legal. Parten de
- * PaginaAsistenteCECAPI/politicas.html, con la misma cuenta que la web; el tiempo que se guardan los
- * datos describe lo que hace el servidor. Los 90 días y no guardar textos salen de
- * render.yaml (RETENCION_DIAS y GUARDAR_TEXTOS). Si cambian, ajustar aquí y subir [VERSION]
- * (quien ya aceptó tendrá que aceptar de nuevo). Lo que va entre corchetes está pendiente de CECAPI.
+ * Políticas de uso y privacidad. BORRADOR del 30 nov 2026, a revisar por un asesor legal. El texto
+ * y [VERSION] salen de PaginaAsistenteCECAPI/politicas/politicas.json, la fuente única para la página
+ * y las dos apps: se cambian allá y se copian aquí con "node politicas/generar.mjs" (solo reescribe lo
+ * que está entre las marcas politicas:inicio y politicas:fin). Subir la versión hace que quien ya
+ * aceptó tenga que aceptar de nuevo. Los 90 días y no guardar textos salen de render.yaml
+ * (RETENCION_DIAS y GUARDAR_TEXTOS) del servidor.
  */
 object Politicas {
+    // politicas:inicio version (sale de PaginaAsistenteCECAPI/politicas/politicas.json con "node politicas/generar.mjs"; no editar a mano)
     const val VERSION = "2026-11-30-final"
+    // politicas:fin version
 
+    // politicas:inicio partes (sale de PaginaAsistenteCECAPI/politicas/politicas.json con "node politicas/generar.mjs"; no editar a mano)
     val partes: List<ParteDePolitica> = listOf(
         ParteDePolitica(
             "Qué es el asistente",
@@ -101,6 +105,7 @@ object Politicas {
     )
 
     private val titulosDeTerminos = setOf("Qué es el asistente", "Tu cuenta", "Límites del asistente", "Cambios a estas políticas")
+    // politicas:fin partes
 
     /** Las mismas partes, separadas para leerlas con dos botones. */
     val terminos: List<ParteDePolitica> get() = partes.filter { it.titulo in titulosDeTerminos }
