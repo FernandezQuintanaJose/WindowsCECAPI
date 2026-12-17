@@ -6,7 +6,7 @@ data class ParteDePolitica(val titulo: String, val parrafos: List<String>) {
 }
 
 /**
- * Políticas de uso y privacidad. BORRADOR del 30 nov 2026, a revisar por un asesor legal. El texto
+ * Políticas de uso y privacidad. BORRADOR, a revisar por un asesor legal. El texto
  * y [VERSION] salen de PaginaAsistenteCECAPI/politicas/politicas.json, la fuente única para la página
  * y las dos apps: se cambian allá y se copian aquí con "node politicas/generar.mjs" (solo reescribe lo
  * que está entre las marcas politicas:inicio y politicas:fin). Subir la versión hace que quien ya
@@ -15,7 +15,7 @@ data class ParteDePolitica(val titulo: String, val parrafos: List<String>) {
  */
 object Politicas {
     // politicas:inicio version (sale de PaginaAsistenteCECAPI/politicas/politicas.json con "node politicas/generar.mjs"; no editar a mano)
-    const val VERSION = "2026-11-30-final"
+    const val VERSION = "2026-12-17"
     // politicas:fin version
 
     // politicas:inicio partes (sale de PaginaAsistenteCECAPI/politicas/politicas.json con "node politicas/generar.mjs"; no editar a mano)
